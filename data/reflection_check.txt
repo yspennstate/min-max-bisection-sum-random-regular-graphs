@@ -1,0 +1,13 @@
+exhaustive n=4 d=2: 1680 oriented pairings, 1440 in B, max unswapped on B=4, max deviation on B=4, min P(B|pairing)=1/4 >= (m+1)^-6
+exhaustive n=4 d=3: 665280 oriented pairings, 377136 in B, max unswapped on B=4, max deviation on B=4, min P(B|pairing)=1/4 >= (m+1)^-6
+random n=8 d=3: 20000 draws, 4765 in B, max unswapped on B=4, max deviation on B=4, cut = m mod 2: ok
+random n=12 d=3: 20000 draws, 2144 in B, max unswapped on B=4, max deviation on B=4, cut = m mod 2: ok
+random n=10 d=4: 20000 draws, 1851 in B, max unswapped on B=4, max deviation on B=4, cut = m mod 2: ok
+random n=20 d=3: 20000 draws, 691 in B, max unswapped on B=4, max deviation on B=4, cut = m mod 2: ok
+random n=40 d=5: 20000 draws, 25 in B, max unswapped on B=4, max deviation on B=2, cut = m mod 2: ok
+random n=64 d=3: 20000 draws, 28 in B, max unswapped on B=4, max deviation on B=4, cut = m mod 2: ok
+ALL CHECKS PASSED
+
+real	0m22.850s
+user	0m21.930s
+sys	0m0.012s

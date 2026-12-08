@@ -1,0 +1,26 @@
+(1) predicted limits, (s,t) = (2,3)
+  p=[0.125, 0.375, 0.375, 0.125]: conf log ratio=0.895879734614 (0.5 log st=0.895879734614) simple d=2: 1.706420003  simple d=3: 2.516960271
+  p=[0.25, 0.25, 0.25, 0.25]: conf log ratio=0.895879734614 (0.5 log st=0.895879734614) simple d=2: 1.729213068  simple d=3: 2.562546401
+  p=[0.4, 0.1, 0.1, 0.4]: conf log ratio=0.895879734614 (0.5 log st=0.895879734614) simple d=2: 1.695288184  simple d=3: 2.494696634
+  p=[0.05, 0.45, 0.45, 0.05]: conf log ratio=0.895879734614 (0.5 log st=0.895879734614) simple d=2: 1.663075502  simple d=3: 2.430271269
+  D_minus = st D_plus at 1000 random points: max relative error 8.60e-16
+  -tr K_o = 0.810540268134, (st-1)(u^2/p+v^2/q) = 0.810540268134
+(2) exact configuration log ratios, d = 3, proportions (1,3,3,1)/8
+  n=8 tables: 0.947637791
+  n=16 tables: 0.920211235
+  n=16 Fourier: 0.920211235
+  n=32 Fourier: 0.907735977
+  n=64 Fourier: 0.901737684
+  limit 0.5*log 6 = 0.895879735
+(3) exact simple log ratios, d = 2, proportions (1,3,3,1)/8
+  n=8 brute force over 3507 simple graphs: 1.956216647
+  n=8 EGF: 1.956216647
+  n=16 EGF: 1.835217370
+  n=24 EGF: 1.789727205
+  n=32 EGF: 1.768104438
+  n=40 EGF: 1.755395931
+  limit: 1.706420003
+
+real	0m13.368s
+user	0m12.956s
+sys	0m0.116s

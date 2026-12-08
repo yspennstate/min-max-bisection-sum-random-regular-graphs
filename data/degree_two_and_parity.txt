@@ -1,0 +1,21 @@
+A1: 32 cycle types (n=6..14) agree with MaxBis=n-J and the MinBis rule
+A2: limits 1.355543937 (n^(1/4) P(J=0)) and 0.533008577 (sqrt(n) E[I]); check 6! a_6 = 70 (labeled 2-regular graphs on 6 vertices)
+    n=100: n^(1/4) P(J=0) = 1.356348243, sqrt(n) E[I] = 0.523041957
+    n=1000: n^(1/4) P(J=0) = 1.355628237, sqrt(n) E[I] = 0.532009427
+    n=10000: n^(1/4) P(J=0) = 1.355552405, sqrt(n) E[I] = 0.532908641
+    n=100000: n^(1/4) P(J=0) = 1.355544785, sqrt(n) E[I] = 0.532998583
+A3: n=2000: E J = 2.045373, Var J = 1.880793, (log n)/4 = 1.900226; P(J=0) = 2.027074e-01
+B: n=6 (N=3 odd) d=2: 3000 random pairings, min of MinBis+m-MaxBis = 2 (>= d), attained d in 2093 draws
+B: n=6 (N=3 odd) d=3: 3000 random pairings, min of MinBis+m-MaxBis = 3 (>= d), attained d in 691 draws
+B: n=6 (N=3 odd) d=4: 3000 random pairings, min of MinBis+m-MaxBis = 4 (>= d), attained d in 173 draws
+B: n=10 (N=5 odd) d=2: 2000 random pairings, min of MinBis+m-MaxBis = 2 (>= d), attained d in 1130 draws
+B: n=10 (N=5 odd) d=3: 2000 random pairings, min of MinBis+m-MaxBis = 3 (>= d), attained d in 87 draws
+B: n=10 (N=5 odd) d=4: 2000 random pairings, min of MinBis+m-MaxBis = 4 (>= d), attained d in 2 draws
+B: n=10 (N=5 odd) d=5: 2000 random pairings, min of MinBis+m-MaxBis = 7 (>= d), attained d in 0 draws
+B: n=14 (N=7 odd) d=3: 300 random pairings, min of MinBis+m-MaxBis = 3 (>= d), attained d in 2 draws
+B: even N example 2K_(3,3): MinBis = 0, m - MaxBis = 0
+ALL CHECKS PASSED
+
+real	0m3.422s
+user	0m2.924s
+sys	0m0.007s

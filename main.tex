@@ -1,0 +1,541 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\MinBis}{\operatorname{MinBis}}
+\newcommand{\MaxBis}{\operatorname{MaxBis}}
+\newcommand{\MaxCut}{\operatorname{MaxCut}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title[Minimum plus maximum bisection of a random regular graph]{The minimum and maximum bisections of a random regular graph sum to at most $dn/2+O(\sqrt{n})$ in expectation}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+
+\begin{document}
+
+\begin{abstract}
+Let $\MinBis$ and $\MaxBis$ be the smallest and largest numbers of edges crossing a partition of the vertex set into two halves. Zdeborov\'a and Boettcher conjectured, and Bandeira posed as an open problem, that for a random $d$-regular graph on $n$ vertices $\MinBis+\MaxBis=dn/2+o(n)$. We prove the upper half. In the configuration model, for all even $n$ and all $d\ge1$, $\E[(\MinBis+\MaxBis-dn/2)_+]\le(1+2^{-1/2})\sqrt{dn}$; for the uniform simple $d$-regular graph the same holds with a constant depending on the probability that the configuration model is simple, hence $O_d(\sqrt n)$ at fixed $d$ and $O(d^{3/2}\sqrt n)$ for $d=o(\sqrt n)$. The proof labels the edges of a partially paired configuration as ferromagnetic or antiferromagnetic and differentiates the expected ground-state cost in the fraction of ferromagnetic labels. By exchangeability the derivative equals $r(h-\sum_cv_c^2)/(h(h-1))$, where $h$ is the number of unpaired half-edges and $v_c$ is the signed number of them in a class of vertices whose relative sides agree in every optimal bisection; the missing lower half would follow from showing that $\E\sum_cv_c^2=o(h^2)$ when a small fixed fraction of the half-edges is unpaired. We also prove that the cut sizes of two prescribed bisections and their reflections $m-C$ have comparable laws up to polynomial factors and a bounded enlargement, compute the exact limiting ratio $\sqrt{st}$ of the reflected weights $\E s^{C_1}t^{C_2}$ and its explicit correction for simple graphs, show that no such comparison holds for three bisections, and show that $\MinBis+(dn/2-\MaxBis)\ge d$ for every $d$-regular graph whose half size $n/2$ is odd. In degree two we record the elementary description $\MinBis+\MaxBis-n=\MinBis-J$, with $J$ the number of odd cycles; the asymptotic probability that the minimum bisection is zero is due to Burnette.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For a multigraph $G$ on a vertex set $V$ of even size $n$, a \emph{bisection} is a vector $\sigma\in\{\pm1\}^V$ with $\sum_v\sigma_v=0$, and $\cut_G(\sigma)$ is the number of edges $uv$, counted with multiplicity, with $\sigma_u\ne\sigma_v$; loops are never cut. Let $e(G)$ be the number of edges and
+\[
+ \MinBis(G)=\min_\sigma\cut_G(\sigma),\qquad \MaxBis(G)=\max_\sigma\cut_G(\sigma),
+\]
+\[
+ \Delta(G)=\MinBis(G)+\MaxBis(G)-e(G).
+\]
+Throughout, $n$ is even, $d\ge1$, $m=dn/2$, $G^*_{n,d}$ is the configuration model (a uniformly random perfect matching of $dn$ labelled half-edges, $d$ at each vertex, viewed as a multigraph) and $G_{n,d}$ is the uniformly random simple $d$-regular graph on $[n]$. Write $p_{n,d}=\Pb(G^*_{n,d}\text{ is simple})$; conditioned on simplicity, $G^*_{n,d}$ has the law of $G_{n,d}$.
+
+Zdeborov\'a and Boettcher~\cite{ZB10} argued from the cavity method that in random regular graphs the maximum cut equals the number of edges minus the minimum bisection, up to $o(n)$. Bandeira stated the balanced version, $\frac1n(\MaxBis+\MinBis)=\frac d2+o(1)$ for $G_{n,d}$ as $n$ grows~\cite[Conjecture~8.5 and Open Problem~8.5, p.~117]{Ban16}, and its expectation form $\frac1n\E\MinBis(G_{n,d})+\frac1n\E\MaxBis(G_{n,d})=\frac d2+o(1)$ for $d\ge3$~\cite[Conjecture~32]{Ban26}. Dembo, Montanari and Sen~\cite[Theorem~1.5]{DMS17} proved that with high probability $\MinBis(G_{n,d})/n=d/4-P_*\sqrt{d/4}+o_d(\sqrt d)$ and $\MaxBis(G_{n,d})/n=d/4+P_*\sqrt{d/4}+o_d(\sqrt d)$, where $P_*$ is the Parisi constant, so the conjecture holds up to $o_d(\sqrt d)$ per vertex as $d\to\infty$; El Alaoui, Montanari and Sellke~\cite[Theorem~1.7]{EMS23} gave local algorithms that attain these values at large degree, under an assumption on the minimizer of the Parisi formula. Gheissari, Perkins and Yap~\cite[Corollary~1.2]{GPY25} proved the positive-temperature identity $\E_{\mu^{\mathrm{anti}}}H+\E_{\mu^{\mathrm{fix}}}H=\frac{dn}2(1+o(1))$ for $d\ge3$ and inverse temperatures below the tree reconstruction threshold; the ground states are not covered. Aronow and Lopatto~\cite[Theorem~1.1]{AL26} proved $\E\MaxCut(G_{n,d})-\E\MaxBis(G_{n,d})=o(n)$ for every fixed $d$ (\cite[Conjecture~33]{Ban26}), so the two forms of the conjecture are equivalent in expectation. For $d=3$, Lichev and Mitsche~\cite[Theorem~1]{LM23} proved $0.103295n\le\MinBis(G_{n,3})\le0.139822n$ asymptotically almost surely. Neither inequality in the fixed-degree identity has been proved for $d\ge3$.
+
+\begin{theorem}\label{thm:main}
+Let $n$ be even and $d\ge1$.
+\begin{enumerate}
+\item[(a)] $\E\Delta(G^*_{n,d})\le\sqrt{dn}$, $\E[\Delta(G^*_{n,d})_+]\le(1+2^{-1/2})\sqrt{dn}$, and $\Pb(\Delta(G^*_{n,d})\ge\sqrt{dn}+t)\le e^{-t^2/(4dn)}$ for $t\ge0$.
+\item[(b)] If $p_{n,d}>0$, then
+\[
+ \E[\Delta(G_{n,d})_+]\le\Big(1+\sqrt\pi+2\sqrt{\log(1/p_{n,d})}\Big)\sqrt{dn}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:fixed}
+For fixed $d\ge1$, $\E[\Delta(G_{n,d})_+]\le(1+\sqrt\pi+\sqrt{d^2-1}+o(1))\sqrt{dn}$. Consequently
+\[
+ \limsup_{n\to\infty}\Big(\frac1n\E\MinBis(G_{n,d})+\frac1n\E\MaxBis(G_{n,d})\Big)\le\frac d2,
+\]
+which is the upper half of~\cite[Conjecture~32]{Ban26}, and $\Pb\big(\MinBis(G_{n,d})+\MaxBis(G_{n,d})\ge\frac{dn}2+\epsilon n\big)\to0$ for every $\epsilon>0$, which is the upper half of~\cite[Conjecture~8.5]{Ban16}. If $d=d(n)=o(\sqrt n)$, then $\E[\Delta(G_{n,d})_+]=O(d^{3/2}\sqrt n)$, which is $o(n)$ when $d=o(n^{1/3})$.
+\end{corollary}
+
+\begin{proof}
+For fixed $d$, $p_{n,d}\to e^{-(d^2-1)/4}$ by the theorem of Bender and Canfield~\cite{BC78} and Bollob\'as~\cite{Bol80}, so Theorem~\ref{thm:main}(b) gives the first bound; the second statement follows from $\E\Delta\le\E\Delta_+$ and the third from Markov's inequality applied to $\Delta_+$. For $d=o(\sqrt n)$, McKay and Wormald~\cite[Corollary~5.3]{MW91} showed $p_{n,d}=\exp\big(\frac{1-d^2}4-\frac{d^3}{12n}+O(\frac{d^2}n)\big)(1+o(1))$, so $\log(1/p_{n,d})\le d^2/2$ for large $n$.
+\end{proof}
+
+Combined with the theorem of Aronow and Lopatto, Corollary~\ref{cor:fixed} turns lower bounds for the maximum cut into upper bounds for the minimum bisection.
+
+\begin{corollary}\label{cor:maxcut}
+For fixed $d\ge1$,
+\[
+ \limsup_{n\to\infty}\frac1n\E\MinBis(G_{n,d})\le\frac d2-\liminf_{n\to\infty}\frac1n\E\MaxCut(G_{n,d}).
+\]
+\end{corollary}
+
+\begin{proof}
+By Corollary~\ref{cor:fixed}, $\E\MinBis\le dn/2-\E\MaxBis+o(n)$, and $\E\MaxBis=\E\MaxCut-o(n)$ by~\cite[Theorem~1.1]{AL26}.
+\end{proof}
+
+\begin{remark}
+For $d=3$ the upper bound $0.139822n$ of Lichev and Mitsche coincides with the bound of Gamarnik and Li~\cite{GL18} for the number of edges outside a maximum cut of $G_{n,3}$, as noted in~\cite[Sections~1 and~6]{LM23}; Gamarnik and Li state the corresponding maximum-cut bound to two decimals, as $1.36000n$, and through Corollary~\ref{cor:maxcut} its unrounded value $1.360178n$ gives the same value $0.139822$ for $\limsup_n\frac1n\E\MinBis(G_{n,3})$. Every improvement of the lower bound for $\E\MaxCut(G_{n,3})$ improves it. Lower bounds for the maximum-cut fraction $M_g$ of $3$-regular graphs of girth at least $g$ transfer to $G_{n,3}$ up to $o(n)$, because $G_{n,3}$ has $O(1)$ short cycles in expectation~\cite{GL18},~\cite[Section~6]{FGRV25}. The QAOA bounds of~\cite{FGRV25} (cut fraction at most $0.8971$) are below $1.360178/1.5$. The local-algorithm value $0.9127$ of~\cite{MRS26} is stated at a statistical confidence level; if made rigorous it would give $\limsup_n\frac1n\E\MinBis(G_{n,3})\le0.131$ through Corollary~\ref{cor:maxcut}. Both papers also quote $\lim_{g\to\infty}M_g\ge0.912$, attributed in~\cite{FGRV25} to Cs\'oka, Gerencs\'er, Harangi and Vir\'ag together with~\cite{GL18}; this exceeds the fraction $1.36000/1.5$ stated in~\cite{GL18}, and if it holds, Corollary~\ref{cor:maxcut} gives $\limsup_n\frac1n\E\MinBis(G_{n,3})\le0.132$.
+\end{remark}
+
+The proof of Theorem~\ref{thm:main} (Section~\ref{sec:onesided}) interpolates, on a configuration in which only $r<m$ pairs have been formed, between the minimum and the maximum bisection by giving each pair an independent label, ``uncut'' with probability $q$ and ``cut'' otherwise. The expected optimal cost is a polynomial in $q$ whose derivative has the exact form $r\E_q[(h-\sum_cv_c^2)/(h(h-1))]$ (Lemma~\ref{lem:derivative}); dropping $\sum_cv_c^2\ge0$ and completing the last $\sqrt{m/2}$ pairs gives the bound. The same identity shows that the lower half of the conjecture follows from a bound $o(h^2)$ on the class imbalances in the last stage of the pairing (Proposition~\ref{prop:lower}).
+
+Section~\ref{sec:two} concerns the cut sizes $X=(C_1,C_2)$ of two prescribed bisections. Theorem~\ref{thm:reflect} compares $\Pb(X\in A)$ with the probability of the reflected set $\{(m-x_1,m-x_2):x\in A\}$ up to a polynomial factor and a bounded enlargement, in both models; Proposition~\ref{prop:three} shows that the analogous statement for three bisections is false, and Theorem~\ref{thm:ratio} computes the exact limit of the reflected weights for positive edge weights. Section~\ref{sec:odd} proves that $\MinBis(G)+e(G)-\MaxBis(G)\ge d$ for every $d$-regular multigraph $G$ on $2N$ vertices with $N$ odd. Section~\ref{sec:two-reg} treats degree two.
+
+The following results are new: Theorem~\ref{thm:main} with Corollaries~\ref{cor:fixed} and~\ref{cor:maxcut}, Remark~\ref{rem:temperature} and Proposition~\ref{prop:lower}, which prove the upper half of the fixed-degree conjecture~\cite[Conjecture~32]{Ban26} at every fixed degree, where the known results hold up to $o(\sqrt d)$ per vertex as $d\to\infty$~\cite{DMS17} or at positive temperature below reconstruction~\cite{GPY25}; Theorem~\ref{thm:reflect}, Corollary~\ref{cor:counts}, Proposition~\ref{prop:three}, Theorem~\ref{thm:ratio} and Corollary~\ref{cor:twocuts} on two prescribed bisections; and Proposition~\ref{prop:odd}. The lower half of the conjecture is not proved here. In degree two, the asymptotic probability of a zero minimum bisection is Burnette's~\cite[Corollaries~1.1 and~3.7]{Bur26} (Theorem~\ref{thm:burnette}); the other statements of Proposition~\ref{prop:deg2} follow by standard singularity analysis and are included because they show that in degree two $\Delta$ is negative and of order $\log n$.
+
+\section{The upper half}\label{sec:onesided}
+
+\subsection{Labelled graphs and locked classes}
+A labelled multigraph is a multigraph $H$ on $V$ with a label $\ell_e\in\{+,-\}$ on each edge. The cost of a bisection $\sigma$ is
+\[
+ c_H(\sigma)=\#\{e=xy:\ell_e=+,\ \sigma_x\ne\sigma_y\}+\#\{e=xy:\ell_e=-,\ \sigma_x=\sigma_y\},
+\]
+a loop with label $-$ costing one and a loop with label $+$ costing nothing. Let $\OPT(H)=\min_\sigma c_H(\sigma)$ and let $\mathcal O(H)\ne\emptyset$ be the set of optimal bisections. If all labels are $+$, then $\OPT(H)=\MinBis(H)$; if all labels are $-$, then $\OPT(H)=e(H)-\MaxBis(H)$.
+
+Call $x,y\in V$ \emph{locked} if $\sigma_x\sigma_y$ takes the same value for all $\sigma\in\mathcal O(H)$. This is an equivalence relation: if $\sigma_x\sigma_y$ and $\sigma_y\sigma_z$ are constant on $\mathcal O(H)$, so is their product $\sigma_x\sigma_z$. Fix $\sigma^0\in\mathcal O(H)$ and in each class $c$ a vertex $x_c$, and put $\epsilon_x=\sigma^0_x\sigma^0_{x_c}$ for $x\in c$. Then $\sigma_x\sigma_y=\epsilon_x\epsilon_y$ for all $\sigma\in\mathcal O(H)$ whenever $x,y$ lie in the same class. Let
+\[
+ L_H(x,y)=\begin{cases}-\epsilon_x\epsilon_y,& x,y \text{ in the same class},\\ 0,&\text{otherwise},\end{cases}
+\]
+so $L_H(x,y)=1$ if every optimal bisection separates $x$ and $y$, $L_H(x,y)=-1$ if none does (in particular $L_H(x,x)=-1$), and $L_H(x,y)=0$ otherwise.
+
+\begin{lemma}\label{lem:oneedge}
+Let $H^\pm$ be $H$ with one more edge $xy$ ($x=y$ allowed) carrying the label $\pm$. Then $\OPT(H^+)-\OPT(H^-)=L_H(x,y)$.
+\end{lemma}
+
+\begin{proof}
+The new edge costs $0$ or $1$, so $\OPT(H)\le\OPT(H^\pm)\le\OPT(H)+1$, and since costs are integers, $\OPT(H^+)=\OPT(H)$ exactly when some $\sigma\in\mathcal O(H)$ has $\sigma_x=\sigma_y$; otherwise $\OPT(H^+)=\OPT(H)+1$. Likewise $\OPT(H^-)=\OPT(H)$ exactly when some $\sigma\in\mathcal O(H)$ has $\sigma_x\ne\sigma_y$. Hence the difference is $1$ if every optimal bisection separates $x,y$, $-1$ if none does, and $0$ otherwise.
+\end{proof}
+
+\subsection{The derivative identity}
+Revealing the configuration pair by pair and comparing the effect of one further uniformly random pair is the interpolation method for sparse random graphs~\cite{BGT13}, in the prescribed-degree form of Salez~\cite{Sal16} and its extension to bisections by Huang~\cite{Hua18}, which is also the tool of~\cite{AL26}. What is new below is the interpolation in the label density $q$ at a fixed partial pairing and the exact form of its derivative.
+
+Let $\pi_1,\pi_2,\dots,\pi_m$ be the pairs of $G^*_{n,d}$ in a uniformly random order; equivalently, $\pi_1$ is a uniform pair of distinct half-edges, and given $\pi_1,\dots,\pi_{j-1}$ the pair $\pi_j$ is a uniform pair of distinct unpaired half-edges. The sequence is exchangeable. For $1\le r\le m$ let $G_r$ be the multigraph formed by $\pi_1,\dots,\pi_r$; given $\pi_1,\dots,\pi_{r-1}$, there are
+\[
+ h=h_r=2m-2r+2
+\]
+unpaired half-edges. Give the pairs independent labels, $+$ with probability $q$ and $-$ with probability $1-q$, independently of the pairing, and let $f_r(q)=\E_q\OPT(G_r)$. For the labelled graph $G_{r-1}$ define the locked classes and signs $\epsilon$ as above, and for a class $c$ let
+\[
+ v_c=\sum_{s}\epsilon_{x(s)},
+\]
+the sum over the unpaired half-edges $s$ whose vertex $x(s)$ lies in $c$.
+
+\begin{lemma}\label{lem:derivative}
+For $1\le r\le m$ and $0\le q\le1$,
+\[
+ f_r'(q)=r\,\E_q\Big[\frac{h-\sum_cv_c^2}{h(h-1)}\Big].
+\]
+In particular $\E\big[\MinBis(G_r)+\MaxBis(G_r)-r\big]=f_r(1)-f_r(0)\le r/(2m-2r+1)$.
+\end{lemma}
+
+\begin{proof}
+The function $f_r$ is a polynomial in $q$, and differentiating the product measure of the labels (Russo's formula) gives $f_r'(q)=\sum_{j=1}^r\E_q[\OPT(G_r;\ell_j=+)-\OPT(G_r;\ell_j=-)]$, where the other labels are random. By exchangeability every term equals the term $j=r$. Condition on $\pi_1,\dots,\pi_{r-1}$ and their labels. By Lemma~\ref{lem:oneedge} the term is $\E[L_{G_{r-1}}(x(s),x(t))]$ for a uniformly random ordered pair $(s,t)$ of distinct unpaired half-edges, that is,
+\begin{align*}
+ \frac1{h(h-1)}\sum_{s\ne t}L(x(s),x(t))&=-\frac1{h(h-1)}\sum_c\sum_{\substack{s\ne t\\ x(s),x(t)\in c}}\epsilon_{x(s)}\epsilon_{x(t)}\\
+ &=-\frac1{h(h-1)}\sum_c(v_c^2-h_c)=\frac{h-\sum_cv_c^2}{h(h-1)},
+\end{align*}
+where $h_c$ is the number of unpaired half-edges at vertices of $c$ and $\sum_ch_c=h$. This proves the identity. With all labels $+$ the cost is the cut, and with all labels $-$ it is the number of uncut edges, so $f_r(1)-f_r(0)=\E[\MinBis(G_r)-(r-\MaxBis(G_r))]$. Since $\sum_cv_c^2\ge0$, $f_r'\le r/(h-1)$ on $[0,1]$, and $h-1=2m-2r+1$.
+\end{proof}
+
+\begin{lemma}\label{lem:completion}
+If $G$ is obtained from a multigraph $H$ on the same vertices by adding $k$ edges, then $\Delta(H)-k\le\Delta(G)\le\Delta(H)+k$.
+\end{lemma}
+
+\begin{proof}
+For each bisection the cut increases by between $0$ and $k$, and so does the number of uncut edges. Hence $\MinBis(H)\le\MinBis(G)\le\MinBis(H)+k$ and $e(H)-\MaxBis(H)\le e(G)-\MaxBis(G)\le e(H)-\MaxBis(H)+k$, and $\Delta=\MinBis-(e-\MaxBis)$.
+\end{proof}
+
+\begin{lemma}\label{lem:conc}
+Let $Y$ be a function of the pairing of $G^*_{n,d}$ that changes by at most $c$ when two pairs $\{a,b\},\{a',b'\}$ are replaced by $\{a,a'\},\{b,b'\}$. Then $\Var Y\le c^2m/4$ and $\Pb(Y-\E Y\ge t)\le e^{-2t^2/(c^2m)}$.
+\end{lemma}
+
+\begin{proof}
+Expose the pairing in $m$ steps, each pairing the smallest unpaired half-edge $a$, and let $\mathcal F_j$ be the information after $j$ steps. Given $\mathcal F_{j-1}$, the completions in which $a$ is paired with $b$ are mapped bijectively onto those in which $a$ is paired with $b'$ by replacing $\{a,b\},\{b',z\}$ with $\{a,b'\},\{b,z\}$; the conditional laws are uniform, so the conditional expectations of $Y$ given $a\sim b$ and given $a\sim b'$ differ by at most $c$. Hence the martingale difference $D_j=\E[Y\mid\mathcal F_j]-\E[Y\mid\mathcal F_{j-1}]$ lies in an $\mathcal F_{j-1}$-measurable interval of length $c$. Thus $\E[D_j^2\mid\mathcal F_{j-1}]\le c^2/4$, which gives the variance bound by orthogonality, and Hoeffding's lemma gives $\E[e^{\lambda D_j}\mid\mathcal F_{j-1}]\le e^{\lambda^2c^2/8}$, which gives the tail bound with $\lambda=4t/(c^2m)$; see~\cite{McD89}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+(a) Let $0\le k\le m-1$ and $r=m-k$. By Lemma~\ref{lem:derivative}, $\E\Delta(G_r)\le(m-k)/(2k+1)$, and $G^*_{n,d}=G_m$ is $G_r$ with $k$ further edges, so by Lemma~\ref{lem:completion}
+\[
+ \E\Delta(G^*_{n,d})\le\frac{m-k}{2k+1}+k=\frac{m+2k^2}{2k+1}.
+\]
+Put $s=\sqrt{m/2}$. The right side is at most $2s=\sqrt{2m}=\sqrt{dn}$ if and only if $(k-s)^2\le s$. If $m\ge2$, the integer $k$ nearest to $s$ satisfies $0\le k\le m-1$ and $(k-s)^2\le1/4\le s$. If $m=1$, then $n=2$, $d=1$ and $\Delta=1\le\sqrt2$. Replacing two pairs by two others changes every cut by at most two, so $\MinBis$ and $\MaxBis$ change by at most two and $\Delta$ by at most $c=4$. Lemma~\ref{lem:conc} gives $\Var\Delta\le4m=2dn$ and the tail bound $e^{-t^2/(8m)}=e^{-t^2/(4dn)}$. Finally $\Delta_+\le(\E\Delta)_++(\Delta-\E\Delta)_+$ and $\E(\Delta-\E\Delta)_+=\frac12\E|\Delta-\E\Delta|\le\frac12\sqrt{2dn}$.
+
+(b) Let $S$ be the event that $G^*_{n,d}$ is simple, $Y=\Delta(G^*_{n,d})-\E\Delta(G^*_{n,d})$, $\varsigma^2=2dn$ and $t_0=\sqrt{2\varsigma^2\log(1/p_{n,d})}$. By (a), $\Pb(Y\ge t)\le e^{-t^2/(2\varsigma^2)}$, so
+\begin{align*}
+ \E[Y_+\mathbf 1_S]=\int_0^\infty\Pb(Y>t,S)\,dt&\le t_0p_{n,d}+\int_{t_0}^\infty e^{-t^2/(2\varsigma^2)}dt\\
+ &\le t_0p_{n,d}+e^{-t_0^2/(2\varsigma^2)}\varsigma\sqrt{\pi/2}=p_{n,d}\big(t_0+\sqrt{\pi dn}\big),
+\end{align*}
+using $(t_0+u)^2\ge t_0^2+u^2$. Since $\E[\Delta(G_{n,d})_+]=\E[\Delta(G^*_{n,d})_+\mathbf 1_S]/p_{n,d}$ and $\Delta_+\le(\E\Delta)_++Y_+$, we get $\E[\Delta(G_{n,d})_+]\le\sqrt{dn}+2\sqrt{dn\log(1/p_{n,d})}+\sqrt{\pi dn}$.
+\end{proof}
+
+\begin{remark}\label{rem:general}
+The bound $\E\Delta(G^*)\le\sqrt{2e(G^*)}$ uses neither the regularity of the degrees nor the balance condition: Lemmas~\ref{lem:oneedge}--\ref{lem:completion} and part (a) of the proof hold verbatim for the configuration model with any degree sequence, with bisections replaced by any nonempty set of admissible vectors $\sigma\in\{\pm1\}^V$.
+\end{remark}
+
+\begin{remark}[Positive temperature]\label{rem:temperature}
+For $\beta>0$ let $F_\beta(H)=-\beta^{-1}\log\sum_\sigma e^{-\beta c_H(\sigma)}$, the sum over bisections. Adding the edge $xy$ with label $\pm$ changes $F_\beta$ by $-\beta^{-1}\log\langle e^{-\beta\mathbf 1[\cdot]}\rangle$, and with $\rho=\langle\sigma_x\sigma_y\rangle$ under the Gibbs measure of $H$ and $\tau=\tanh(\beta/2)$ the difference between the two labels is $-\beta^{-1}\log\frac{1+\tau\rho}{1-\tau\rho}=-\frac2\beta\sum_{k\text{ odd}}\frac{\tau^k\rho^k}k$. For odd $k$, $\rho^k=\langle\prod_{i\le k}\sigma^{(i)}_x\sigma^{(i)}_y\rangle$ over $k$ independent replicas, and averaging over a uniform ordered pair of distinct unpaired half-edges gives $(\langle(\sum_s\prod_i\sigma^{(i)}_{x(s)})^2\rangle-h)/(h(h-1))\ge-1/(h-1)$. Hence the derivative of $\E_qF_\beta(G_r)$ is at most $\frac{2r}\beta\sum_{k\text{ odd}}\frac{\tau^k}{k(h-1)}=\frac{2r\operatorname{artanh}\tau}{\beta(h-1)}=\frac r{h-1}$, as at zero temperature, and Lemma~\ref{lem:completion} holds for $F_\beta$ in place of the optimal costs. Therefore, with $F^+_\beta$ and $F^-_\beta$ the free energies of the all-$+$ and all-$-$ labellings (cut and uncut edges penalized), $\E[F^+_\beta(G^*_{n,d})-F^-_\beta(G^*_{n,d})]\le\sqrt{dn}$ for every $\beta>0$; as $\beta\to\infty$ this recovers $\E\Delta(G^*_{n,d})\le\sqrt{dn}$. Since $F^\pm_\beta$ change by at most two when two pairs are replaced by two others, the argument of Theorem~\ref{thm:main}(b) gives $\E[(F^+_\beta(G_{n,d})-F^-_\beta(G_{n,d}))_+]\le(1+\sqrt\pi+2\sqrt{\log(1/p_{n,d})})\sqrt{dn}$.
+\end{remark}
+
+\subsection{A criterion for the lower half}
+For $1\le r\le m$ let $\Psi_r=\int_0^1\E_q\big[\sum_cv_c^2\big]\,dq$, with the notation of Lemma~\ref{lem:derivative}.
+
+\begin{proposition}\label{prop:lower}
+For $0\le k\le m-1$, $r=m-k$ and $h=2k+2$,
+\[
+ \E\Delta(G^*_{n,d})\ge-k-\frac{r\,\Psi_r}{h(h-1)}.
+\]
+Consequently, if $d\ge1$ is fixed and for every $\delta\in(0,1)$ the choice $k=\lfloor\delta m\rfloor$ gives $\Psi_{m-k}=o(k^2)$ as $n\to\infty$, then $\liminf_n\frac1n\E\Delta(G^*_{n,d})\ge0$ and $\liminf_n\frac1n\E\Delta(G_{n,d})\ge0$, which is the lower half of~\cite[Conjecture~32]{Ban26}.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:derivative}, $\E\Delta(G_r)=\int_0^1f_r'=r(h-\Psi_r)/(h(h-1))\ge-r\Psi_r/(h(h-1))$, and $\Delta(G^*_{n,d})\ge\Delta(G_r)-k$ by Lemma~\ref{lem:completion}. Under the hypothesis, $\frac1n\E\Delta(G^*_{n,d})\ge-\delta d/2-o(1)$ for every $\delta$. For simple graphs, apply the proof of Theorem~\ref{thm:main}(b) to $-Y$: $\E[(\E\Delta(G^*)-\Delta(G^*))_+\mathbf 1_S]\le p_{n,d}(t_0+\sqrt{\pi dn})$, so $\E\Delta(G_{n,d})\ge\E\Delta(G^*_{n,d})-O_d(\sqrt n)$. Since $\sum_cv_c^2\le h^2$, by bounded convergence it suffices that $\E_q[\sum_cv_c^2]=o(k^2)$ for each fixed $q$.
+\end{proof}
+
+The quantity $\sum_cv_c^2$ is at most $h^2$, so the criterion asks for cancellation: within each class of vertices whose relative sides are the same in all optimal labelled bisections of $G_{r}$, the unpaired half-edges must be nearly balanced between the two sides once a small fixed fraction $h/(2m)\approx\delta$ (for every $\delta>0$) of half-edges remains.
+
+\begin{remark}\label{rem:num-onesided}
+The program \nolinkurl{code/onesided_identity.py} computes both sides of Lemma~\ref{lem:derivative} with exact rational arithmetic in the Bernstein basis, enumerating every set of $r$ disjoint pairs and every labelling, for $(n,d)=(4,2)$ with $r\le4$, $(4,3)$ with $r\le6$, $(6,2)$ with $r\le6$, $(6,3)$ with $r\le3$ and $(8,1)$ with $r\le4$; the identity and the bound $r/(2m-2r+1)$ hold in all 23 cases. By exhaustive enumeration of all pairings it also gives $\E\Delta(G^*_{n,d})=0.6476,0.3429,0.6228,0.4391,0.5889$, $\E\Delta_+=0.9143,0.6234,1.0390,0.9139,0.8487$ and $\Var\Delta=2.019,1.877,2.671,3.026,1.999$ for $(n,d)=(4,2),(4,3),(6,2),(4,4),(8,2)$, within the bounds of Theorem~\ref{thm:main}(a) and Lemma~\ref{lem:conc}. The output is \nolinkurl{data/onesided_identity.txt}. An independent program, \nolinkurl{code/author/check_one_sided_unsigned.py} (output in \nolinkurl{data/author/check_one_sided_unsigned.out}), checks the same identity for general admissible sets (Remark~\ref{rem:general}) and the series of Remark~\ref{rem:temperature}.
+\end{remark}
+
+\section{Two prescribed bisections}\label{sec:two}
+
+Fix two bisections $\sigma^1,\sigma^2$ of $[n]$ and let $X=(C_1,C_2)$ be their cut sizes in the random graph. Let $R(x)=(m-x_1,m-x_2)$ and, for $A\subseteq\mathbb Z^2$ and $\ell\ge0$, let $A^{(\ell)}$ be the set of points at sup-distance at most $\ell$ from $A$.
+
+\begin{theorem}\label{thm:reflect}
+\begin{enumerate}
+\item[(a)] For all $n$, $d$, $\sigma^1,\sigma^2$ and $A$, $\Pb(X(G^*_{n,d})\in A)\le(m+1)^6\,\Pb(X(G^*_{n,d})\in(RA)^{(6)})$.
+\item[(b)] For each $d\ge1$ there are $K_d$ and $n_d$ such that for even $n\ge n_d$ and all $\sigma^1,\sigma^2,A$,
+\[
+ \Pb(X(G_{n,d})\in A)\le4(2m^2)^{K_d}(m+1)^6\,\Pb\big(X(G_{n,d})\in(RA)^{(6+2K_d)}\big).
+\]
+\end{enumerate}
+\end{theorem}
+
+Applied to $RA$ the theorem gives the reverse comparison. The enlargement cannot be removed: $\cut(\sigma)=d\,n/2-2e(\{\sigma=+1\})\equiv m\pmod 2$ for every bisection, so if $m$ is odd, $X$ never takes the value $R(x)$ for any value $x$ of $X$.
+
+\begin{corollary}\label{cor:counts}
+For $A\subseteq\mathbb Z$ let $N_A(G)$ be the number of bisections $\sigma$ with $\cut_G(\sigma)\in A$, and $m-A=\{m-a:a\in A\}$. Then $\E N_A(G^*_{n,d})\le(m+1)^6\E N_{(m-A)^{(6)}}(G^*_{n,d})$ and $\E N_A(G^*_{n,d})^2\le(m+1)^6\E N_{(m-A)^{(6)}}(G^*_{n,d})^2$, and the same holds for $G_{n,d}$ with the factor and enlargement of Theorem~\ref{thm:reflect}(b).
+\end{corollary}
+
+\begin{proof}
+$\E N_A=\sum_\sigma\Pb(\cut(\sigma)\in A)$; apply Theorem~\ref{thm:reflect} with $\sigma^1=\sigma^2=\sigma$ and the set $A\times\mathbb Z$. For the second moment apply it to each pair $(\sigma,\sigma')$ with the set $A\times A$, whose reflected enlargement is $(m-A)^{(\ell)}\times(m-A)^{(\ell)}$, and sum.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reflect}(a)]
+Give each vertex the type $(\sigma^1_v,\sigma^2_v)\in\{\pm1\}^2$ and each half-edge the type of its vertex, and let $\bar\imath$ denote the type with both signs flipped. Balance of $\sigma^1$ and $\sigma^2$ gives $n_{++}+n_{+-}=n_{-+}+n_{--}$ and $n_{++}+n_{-+}=n_{+-}+n_{--}$, hence $n_{+-}=n_{-+}$ and $n_{++}=n_{--}$; so the numbers $h_i$ of half-edges of type $i$ satisfy $h_i=h_{\bar\imath}$.
+
+Orient every pair of the pairing independently and uniformly (a loop is also a pair of two distinct half-edges), so that the oriented matching is uniform. Let $B$ be the event that for each of the six unordered pairs $\{i,j\}$ of distinct types the numbers of pairs oriented from $i$ to $j$ and from $j$ to $i$ differ by at most one. Given the pairing, with $s$ pairs between $i$ and $j$, this has probability at least the largest point mass of the binomial law with parameters $(s,1/2)$, hence at least $1/(s+1)\ge1/(m+1)$; the six events concern disjoint sets of pairs and are conditionally independent. Thus $\Pb(X\in A)\le(m+1)^6\Pb(X\in A,B)$.
+
+Define a map $\Phi$ on oriented matchings: for each of the two opposite pairs of types $\{i,\bar\imath\}$, list the right endpoints of type $i$ and those of type $\bar\imath$ in increasing label order and exchange the $k$-th of one list with the $k$-th of the other, for $k\le\min(r_i,r_{\bar\imath})$, where $r_i$ is the number of right endpoints of type $i$. The set of right endpoints of each type is unchanged, so $\Phi\circ\Phi$ is the identity; $\Phi$ is a bijection and preserves the uniform measure. On a swapped pair the left endpoint keeps its type and the right type $i$ becomes $\bar\imath$, so both crossing indicators are complemented. On $B$, $r_i$ equals the number of pairs inside type $i$ plus, for each of the three other types, the number of pairs oriented into $i$, which is within $1/2$ of half the number of pairs between the two types; since $h_i$ is twice the first number plus the three others, $|r_i-h_i/2|\le3/2$. Hence $|r_i-r_{\bar\imath}|\le3$ and at most $u\le6$ pairs are not swapped. If $c$ of the unswapped pairs cross bisection $l$, the new cut is $m-C_l-u+2c$, which differs from $m-C_l$ by at most $u$. Therefore $\Phi$ maps $B\cap\{X\in A\}$ injectively into $\{X\in(RA)^{(6)}\}$, and $\Pb(X\in A,B)\le\Pb(X\in(RA)^{(6)})$.
+\end{proof}
+
+For the transfer to simple graphs, call a loop, or an unordered pair of parallel non-loop pairs, a \emph{defect}, and let $D$ be the number of defects.
+
+\begin{lemma}\label{lem:defects}
+Fix $d$. Given the unordered table $(e_{ij})$ of the numbers of pairs between types, which determines $X$, the conditional expectation of $D$ is at most $c_d=4(d-1)+\frac{52}3(d-1)^2$, uniformly in $n$, $\sigma^1,\sigma^2$ and the table.
+\end{lemma}
+
+\begin{proof}
+Fix a template pairing of type slots with the given table and assign the half-edges of each type to its slots by independent uniform bijections. The group of type-preserving permutations of half-edges acts transitively on pairings with the given table and the orbit map has fibres of equal size, so this produces the uniform conditional law. In a slot pair inside type $i$ the two half-edges are a uniform pair of distinct half-edges of type $i$, which lie at the same vertex with probability at most $(d-1)/(h_i-1)$; with at most $h_i/2$ such pairs the expected number of loops is at most $\sum_i(d-1)h_i/(2(h_i-1))\le4(d-1)$. For distinct types $i,j$ with $s=e_{ij}\ge2$, two slot pairs are parallel only if their type-$i$ half-edges share a vertex and their type-$j$ half-edges share a vertex, which by independence of the two bijections has probability at most $(d-1)^2/((h_i-1)(h_j-1))$; since $s\le\min(h_i,h_j)$, the expectation is at most $\binom s2(d-1)^2/((h_i-1)(h_j-1))\le2(d-1)^2$, and there are six such type pairs. For two slot pairs inside type $i$ (so $h_i\ge4$) the four half-edges are uniform distinct; they form parallel edges only if the endpoints coincide in one of two ways, each of probability at most $(d-1)^2/((h_i-1)(h_i-3))$, and there are at most $\binom{\lfloor h_i/2\rfloor}2\le h_i^2/8$ such pairs of slot pairs, giving at most $\frac{h_i^2}{4(h_i-1)(h_i-3)}(d-1)^2\le\frac43(d-1)^2$ for each of the four types. The total is at most $4(d-1)+(12+\frac{16}3)(d-1)^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reflect}(b)]
+Let $K=K_d=\lfloor2c_d\rfloor$. By Markov's inequality and Lemma~\ref{lem:defects}, for every table at least half of the pairings with that table have $D\le K$. Let $\mathcal P$ be a pairing with $1\le D\le K$ and let $xy$ be the first pair, in the order of half-edge labels, that belongs to a defect. Choose the first non-loop pair $uv$ with $u,v\notin\{x,y\}\cup N(x)\cup N(y)$, where $N$ denotes neighbourhoods; these vertices meet at most $(2d+2)d$ pairs and at most $K$ pairs are loops, so such a pair exists once $m>K+(2d+2)d$. Replace $xy,uv$ by $xu,yv$ (half-edge by half-edge). The new pairs are not loops, are not parallel to each other since $v\notin\{x,y\}$, and are not parallel to any other pair since $u\notin N(x)$ and $v\notin N(y)$; the defect containing $xy$ disappears. So $D$ decreases by at least one, and each of $C_1,C_2$ changes by at most two. After at most $K$ such switchings the pairing is simple and $X$ has moved by at most $2K$ in sup-norm. A simple pairing has at most $\sum_{j=0}^K(2m^2)^j\le2(2m^2)^K$ preimages, since an inverse switching is determined by a choice of two pairs and one of two re-pairings. Hence for every set $T\subseteq\mathbb Z^2$,
+\[
+ \#\{\mathcal P:X(\mathcal P)\in T\}\le2\,\#\{\mathcal P:X(\mathcal P)\in T,\ D(\mathcal P)\le K\}\le4(2m^2)^K\,\#\{\mathcal P\text{ simple}:X(\mathcal P)\in T^{(2K)}\}.
+\]
+Now $\#\{\mathcal P\text{ simple}:X\in A\}\le\#\{\mathcal P:X\in A\}\le(m+1)^6\#\{\mathcal P:X\in(RA)^{(6)}\}$ by part (a), and the display with $T=(RA)^{(6)}$ bounds the right side by $4(2m^2)^K(m+1)^6\#\{\mathcal P\text{ simple}:X\in(RA)^{(6+2K)}\}$. Dividing by the number of simple pairings, each simple graph being represented by $(d!)^n$ of them, proves (b) for $n\ge n_d$ with $n_d$ such that $m>K+(2d+2)d$ and simple $d$-regular graphs on $n$ vertices exist.
+\end{proof}
+
+\begin{proposition}\label{prop:three}
+No inequality $\Pb(X\in A)\le\phi(n)\Pb(X\in(RA)^{(\ell)})$ with $\ell<m/3$, for the cut vector $X=(C_1,C_2,C_3)$ of three prescribed bisections and $R(x)=(m-x_1,m-x_2,m-x_3)$, holds for all triples and all $A$, in either model, whenever $8\mid n$ and $n/4>d$.
+\end{proposition}
+
+\begin{proof}
+Split $[n]$ into four classes of size $n/4$ with sign triples $(+,+,+)$, $(+,-,-)$, $(-,+,-)$, $(-,-,+)$. Each coordinate is a bisection, and two distinct triples differ in exactly two coordinates, so every edge contributes $0$ or $2$ to $C_1+C_2+C_3$, and $C_1+C_2+C_3\le2m$. Every point within sup-distance $\ell<m/3$ of $(m,m,m)$ has coordinate sum greater than $2m$, so $\Pb(X\in\{(m,m,m)\}^{(\ell)})=0$, while $\Pb(X=(0,0,0))>0$ because each class carries a simple $d$-regular graph ($dn/4$ is even since $8\mid n$; take a circulant graph).
+\end{proof}
+
+\subsection{The exact limit for positive weights}
+Let $\mathcal T$ be a finite set of types with an involution $J$, and let $W$ be a symmetric matrix with positive entries and $W_{Ji,Jj}=W_{ij}$; put $W'_{ij}=W_{i,Jj}$, which is again symmetric. Assign types to the vertices with counts $n_i=n_{Ji}$ and $n_i/n\to p_i>0$ for every $i$, and let $w_W(G)=\prod_{uv}W_{\tau(u)\tau(v)}$, the product over the edges with multiplicity, loops included. Let $Z^*(W)=\E w_W(G^*_{n,d})$ and $Z(W)=\E w_W(G_{n,d})$. Define $x\in(0,\infty)^{\mathcal T}$ by
+\begin{equation}\label{eq:scaling}
+ x_i\sum_jW_{ij}x_j=p_i\qquad(i\in\mathcal T),
+\end{equation}
+and put $P_{ij}=x_iW_{ij}x_j$, $K_{ij}=P_{ij}/p_i$, and let $K_o$ be the restriction of $K$ to the functions $f$ on $\mathcal T$ with $f\circ J=-f$.
+
+\begin{theorem}\label{thm:ratio}
+For fixed $d\ge1$, as $n\to\infty$ through even values,
+\[
+ \frac{Z^*(W)}{Z^*(W')}\to\sqrt{\frac{\det(I-K_o)}{\det(I+K_o)}},\qquad \frac{Z(W)}{Z(W')}\to\sqrt{\frac{\det(I-K_o)}{\det(I+K_o)}}\;e^{-(d-1)\tr K_o}.
+\]
+The eigenvalues of $K_o$ lie in $(-1,1)$.
+\end{theorem}
+
+For two prescribed bisections with type proportions tending to positive limits, take the types $\{\pm1\}^2$, $J(a,b)=(-a,-b)$ and $W_{ij}=s^{\mathbf 1[i_1\ne j_1]}t^{\mathbf 1[i_2\ne j_2]}$ with $s,t>0$; then $w_W(G)=s^{C_1}t^{C_2}$ and $w_{W'}(G)=s^{m-C_1}t^{m-C_2}$.
+
+\begin{corollary}\label{cor:twocuts}
+Let $p_{++}=p_{--}=p>0$ and $p_{+-}=p_{-+}=p'>0$ be the limiting type proportions and let $u,v>0$ solve $(1+st)u^2+(s+t)uv=p$ and $(1+st)v^2+(s+t)uv=p'$. Then
+\[
+ \frac{\E s^{C_1}t^{C_2}}{\E s^{m-C_1}t^{m-C_2}}\to\sqrt{st}\ \text{ in }G^*_{n,d},\qquad \frac{\E s^{C_1}t^{C_2}}{\E s^{m-C_1}t^{m-C_2}}\to\sqrt{st}\,\exp\Big((d-1)(st-1)\Big(\frac{u^2}p+\frac{v^2}{p'}\Big)\Big)\ \text{ in }G_{n,d}.
+\]
+The configuration limit does not depend on the overlap of the two bisections.
+\end{corollary}
+
+\begin{proof}
+By $J$-invariance the solution of~\eqref{eq:scaling} is $x=(u,v,v,u)$ in the order $(++),(+-),(-+),(--)$, and the two scaling equations are those displayed. In the basis $f=\mathbf 1_{++}-\mathbf 1_{--}$, $g=\mathbf 1_{+-}-\mathbf 1_{-+}$ of odd functions, $\mathrm{diag}(p,p')K_o$ has diagonal entries $(1-st)u^2$, $(1-st)v^2$ and both off-diagonal entries $(t-s)uv$. With $H=(s+t)uv$, so that $p-(1-st)u^2=2stu^2+H$ and $p+(1-st)u^2=2u^2+H$,
+\begin{align*}
+ pp'\det(I+K_o)&=(2u^2+H)(2v^2+H)-(s-t)^2u^2v^2,\\
+ pp'\det(I-K_o)&=(2stu^2+H)(2stv^2+H)-(s-t)^2u^2v^2,
+\end{align*}
+and expanding, the second minus $st$ times the first equals $(1-st)u^2v^2\big((s+t)^2-(s-t)^2-4st\big)=0$. Also $\tr K_o=(1-st)(u^2/p+v^2/p')$. Theorem~\ref{thm:ratio} gives the result.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ratio}]
+\emph{Scaling.} With $x_i=e^{y_i}$, \eqref{eq:scaling} is the critical-point equation of $\Phi(y)=\frac12\sum_{ij}W_{ij}e^{y_i+y_j}-\sum_ip_iy_i$. Its Hessian quadratic form is $\frac12\sum_{ij}W_{ij}x_ix_j(a_i+a_j)^2$, which vanishes only for $a=0$ (take $i=j$), so $\Phi$ is strictly convex; and $\Phi(y)\ge\sum_i(\frac12W_{ii}e^{2y_i}-p_iy_i)$ is coercive. Hence~\eqref{eq:scaling} has exactly one positive solution, which depends continuously on $p$ by the implicit function theorem; since $(x_{Ji})$ is also a solution, $x_{Ji}=x_i$. The same $x$ solves~\eqref{eq:scaling} for $W'$, because $\sum_jW_{i,Jj}x_j=\sum_jW_{ij}x_{Jj}$, and the corresponding matrix is $P'=PJ$, where $J$ also denotes the permutation matrix. The matrix $P$ is symmetric with both margins $p$, and $K$ commutes with $J$ because $P_{Ji,Jj}=P_{ij}$. In what follows $x,P,K$ are formed with $p^{(n)}_i=n_i/n$ in place of $p_i$; they converge to the limiting objects.
+
+\emph{Exact reduction.} Let $h_i=dn_i$. Listing the pairs of a pairing in order, each with an orientation, gives $m!2^m$ lists per pairing, and each list determines a word $(a_1,b_1),\dots,(a_m,b_m)$ of types with $h_i$ occurrences of $i$; conversely each such word comes from exactly $\prod_ih_i!$ lists. Hence
+\[
+ \sum_{\text{pairings}}w_W=\frac{\prod_ih_i!}{m!\,2^m}[z^h]\Big(\sum_{ij}W_{ij}z_iz_j\Big)^m=\frac{\prod_ih_i!}{m!\,2^m}\prod_ix_i^{-h_i}\,\Pb_P(S_m=h),
+\]
+where $S_m$ is the sum of $m$ independent vectors $e_a+e_b$ with $(a,b)$ of law $P$ (substitute $z_i=x_iy_i$ and use $\sum_{ij}P_{ij}=1$). The same holds for $W'$ with $PJ$ in place of $P$ and the same $x$. Since $\E S_m=2mp^{(n)}=h$,
+\begin{equation}\label{eq:exact}
+ \frac{Z^*(W)}{Z^*(W')}=\frac{\Pb_P(S_m=h)}{\Pb_{PJ}(S_m=h)}.
+\end{equation}
+
+\emph{Local limit.} Let $N_{\mathcal T}=|\mathcal T|$ and drop one coordinate. One step $Y=e_a+e_b$ has covariance $\Sigma_P=2(\mathrm{diag}(p)+P-2pp^{\mathsf T})$, and the reduced support contains $0$ (from $a=b=$ the dropped type) and every unit vector, because all entries of $P$ are positive. Hence the characteristic function $\varphi$ of the reduced step satisfies $|\varphi(\theta)|<1$ for $\theta\ne0$ on the torus, and by uniform convergence of $P^{(n)}$ there are $\eta,\delta>0$ with $|\varphi^{(n)}(\theta)|\le1-\eta$ for $|\theta|\ge\delta$ and all large $n$. Fourier inversion, the bound $\varphi^{(n)}(\theta)e^{-i\langle\theta,\E Y\rangle}=\exp(-\frac12\theta^{\mathsf T}\Sigma^{\mathrm{red}}_{P^{(n)}}\theta+O(|\theta|^3))$ near $0$ uniformly in $n$, and dominated convergence after the substitution $\theta=\xi/\sqrt m$ give
+\[
+ \Pb(S_{m-j}=h-y)=(1+o(1))(2\pi m)^{-(N_{\mathcal T}-1)/2}\det(\Sigma^{\mathrm{red}}_P)^{-1/2}
+\]
+for every fixed $j\ge0$ and fixed $y$ with $\sum_iy_i=2j$; here $\Sigma^{\mathrm{red}}$ is $\Sigma$ with the dropped row and column removed, and nonsingular as shown next.
+
+\emph{Determinants.} $\Sigma^{\mathrm{red}}_P$ is the Gram matrix of the form $Q_P(f)=\Var(f(a)+f(b))$ on functions vanishing at the dropped type. Since $Q_P(f+c)=Q_P(f)$, the ratio $\det\Sigma^{\mathrm{red}}_P/\det\Sigma^{\mathrm{red}}_{PJ}$ equals the determinant of $Q_{PJ}^{-1}Q_P$ on the quotient by constants, which may be computed on $V_0=\{f:\sum_ip_if_i=0\}$. There $Q_P(f)=2\sum_ip_if_i^2+2\sum_{ij}P_{ij}f_if_j=2\langle f,(I+K)f\rangle_p$ and $Q_{PJ}(f)=2\langle f,(I+KJ)f\rangle_p$, with $\langle f,g\rangle_p=\sum_ip_if_ig_i$. The matrix $K$ is stochastic with positive entries and self-adjoint for $\langle\cdot,\cdot\rangle_p$, so its eigenvalue $1$ is simple with constant eigenfunctions and its other eigenvalues lie in $(-1,1)$; $J$ is $\langle\cdot,\cdot\rangle_p$-orthogonal and commutes with $K$. In a common orthonormal eigenbasis of $V_0$ the even eigenvalues of $KJ$ equal those of $K$ and the odd ones change sign, and odd functions lie in $V_0$. Therefore $\det\Sigma^{\mathrm{red}}_{PJ}/\det\Sigma^{\mathrm{red}}_P=\det(I-K_o)/\det(I+K_o)$, and the local limit with~\eqref{eq:exact} proves the first formula.
+
+\emph{Simplicity.} Let $\Pb_W$ denote the configuration law tilted by $w_W$. By the reduction, a $\Pb_W$-pairing is generated by a word drawn from $P^{\otimes m}$ conditioned on $S_m=h$ followed by uniform assignment of half-edges to positions. Fix $j$ disjoint prescribed pairs of half-edges with types $(a_l,b_l)$, $l\le j$. They are all present if and only if they occupy $j$ distinct positions of the word; summing over the $(m)_j$ choices of positions and two orientations each, using the local limit with $y=\sum_l(e_{a_l}+e_{b_l})$ and assigning the $k_i$ prescribed half-edges of type $i$ with probability $1/(h_i)_{k_i}$, their probability is
+\[
+ (1+o(1))\frac{(m)_j2^j\prod_lP_{a_lb_l}}{\prod_i(h_i)_{k_i}}=(1+o(1))(dn)^{-j}\prod_l\frac{P_{a_lb_l}}{p_{a_l}p_{b_l}},
+\]
+uniformly in the prescribed half-edges, since there are finitely many type lists. Let $L$ be the number of loops and $M$ the number of unordered pairs of parallel non-loop pairs. Summing over the $\binom d2$ pairs of half-edges at each vertex gives $\E_WL\to\frac{d-1}2\sum_iP_{ii}/p_i=\frac{d-1}2\tr K$, and summing over unordered pairs of distinct vertices, $\binom d2^2$ choices of half-edges and two matchings gives $\E_WM\to\frac{(d-1)^2}4\sum_{ij}P_{ij}^2/(p_ip_j)=\frac{(d-1)^2}4\tr(K^2)$. For a joint factorial moment of fixed order, configurations of defects on disjoint vertex sets contribute the product of these limits, since excluding coincidences changes the counts by a factor $1+O(1/n)$. In any other compatible configuration the union of the prescribed pairs has a component containing two distinct cycles (loops and parallel pairs count as cycles), hence more edges than vertices, while every component has at least as many edges as vertices; with $v$ vertices and $e$ prescribed pairs such configurations contribute $O(n^{v-e})=O(1/n)$. So under $\Pb_W$, $(L,M)$ converges to independent Poisson variables and $\Pb_W(\text{simple})\to\exp(-\frac{d-1}2\tr K-\frac{(d-1)^2}4\tr K^2)$. The same holds for $W'$ with $KJ$, and $\tr((KJ)^2)=\tr(K^2)$ since $K$ and $J$ commute, while $\tr K-\tr KJ=2\tr K_o$ (compute both traces in the common eigenbasis). As $Z(W)/Z(W')=Z^*(W)\Pb_W(\text{simple})/(Z^*(W')\Pb_{W'}(\text{simple}))$, the second formula follows.
+\end{proof}
+
+\begin{remark}\label{rem:num-two}
+The program \nolinkurl{code/reflection_check.py} verifies, exhaustively over all oriented pairings for $(n,d)=(4,2)$ and $(4,3)$ and on 20{,}000 random oriented pairings for each of $(n,d)=(8,3),(12,3),(10,4),(20,3),(40,5),(64,3)$, that $\Phi$ is an involution, that swapped pairs have both crossing indicators complemented, that on $B$ at most six pairs are unswapped and the reflected cut is within the number of unswapped pairs of $m-C_l$ (the largest value observed is $4$), that $\Pb(B\mid\text{pairing})\ge(m+1)^{-6}$, and the parity $\cut\equiv m\pmod 2$; output in \nolinkurl{data/reflection_check.txt}. The program \nolinkurl{code/weight_ratio.py} evaluates Corollary~\ref{cor:twocuts} for $(s,t)=(2,3)$: the configuration log-ratio equals $\frac12\log6=0.895879735$ for the proportions $(1,3,3,1)/8$, $(1,1,1,1)/4$, $(4,1,1,4)/10$ and $(1,9,9,1)/20$, and the identity $D_-=st\,D_+$ holds at 1{,}000 random points. With proportions $(1,3,3,1)/8$ and $d=3$, exact configuration counts give the log-ratios $0.947637791$, $0.920211235$, $0.907735977$, $0.901737684$ at $n=8,16,32,64$ (edge-table enumeration at $n=8,16$; Fourier inversion of $\Pb_P(S_m=h)$ at $n=16,32,64$). For $d=2$ the simple-graph limit is $1.706420003$, and the exact values from the generating function $\det(I-WZ)^{-1/2}\exp(-\tr(WZ)/2-\tr((WZ)^2)/4)$ of weighted $2$-regular simple graphs are $1.956216647$, $1.835217370$, $1.789727205$, $1.768104438$, $1.755395931$ at $n=8,16,24,32,40$; at $n=8$ an enumeration of all $3{,}507$ simple graphs gives the same value. Output in \nolinkurl{data/weight_ratio.txt}. The programs \nolinkurl{code/author/check_pairing.py} and \nolinkurl{code/author/check_weight_ratio.py} give the same numbers (\nolinkurl{data/author/}).
+\end{remark}
+
+\section{Odd half size}\label{sec:odd}
+
+\begin{proposition}\label{prop:odd}
+Let $G$ be a $d$-regular multigraph on $2N$ vertices with $N$ odd. Then $\MinBis(G)+e(G)-\MaxBis(G)\ge d$.
+\end{proposition}
+
+\begin{proof}
+Let $(A,B)$ be a minimum bisection with cut $c$ and $(X,Y)$ a maximum bisection with $u=e(G)-\MaxBis(G)$ uncut edges. Put $a=|A\cap X|$; then $|B\cap Y|=a$ and $|A\cap Y|=|B\cap X|=N-a$. Let $S=(A\cap X)\cup(B\cap Y)$, so $|S|=2a$. An edge inside $S$ either lies inside $A\cap X$ or inside $B\cap Y$, and is then uncut by $(X,Y)$, or joins $A\cap X$ to $B\cap Y$, and is then cut by $(A,B)$; the same holds inside $S^c=(A\cap Y)\cup(B\cap X)$. Hence $c+u\ge e(S)+e(S^c)$. Counting half-edges, $2a\,d=2e(S)+e(S,S^c)$ and $(2N-2a)d=2e(S^c)+e(S,S^c)$, so $e(S)-e(S^c)=d(2a-N)$, and $2a-N$ is odd. Therefore $\max(e(S),e(S^c))\ge d$.
+\end{proof}
+
+The inequality says that for odd $N$ a perfect minimum bisection and a perfect maximum bisection cannot coexist; for even $N$ they can, e.g.\ for two disjoint copies of $K_{3,3}$. It is sharp: for $d=2$ the cycle $C_{2N}$ has $\MinBis=2$ and $\MaxBis=e$.
+
+\begin{remark}\label{rem:num-odd}
+The program \nolinkurl{code/odd_half_sharpness.py} finds simple cubic graphs on $10$ and $14$ vertices with $\MinBis=3$ and $\MaxBis=e$ (equality for $d=3$; the edge lists are in \nolinkurl{data/odd_half_sharpness.txt}). Part B of \nolinkurl{code/degree_two_and_parity.py} checks the inequality by exhaustive optimization on random configuration multigraphs for $(2N,d)\in\{6\}\times\{2,3,4\}\cup\{10\}\times\{2,3,4,5\}\cup\{(14,3)\}$; output in \nolinkurl{data/degree_two_and_parity.txt}.
+\end{remark}
+
+\section{Degree two}\label{sec:two-reg}
+
+For $d=1$, $\MaxBis=n/2=m$ and $\MinBis$ is the parity of $n/2$ (place whole edges on each side and split one if necessary), so $\Delta\in\{0,1\}$. For $d=2$ the graph $G_{n,2}$ is a disjoint union of cycles of lengths at least three. Let $J$ be the number of odd cycles and $I$ the number of sets of $n/2$ vertices that are unions of cycles.
+
+\begin{proposition}\label{prop:deg2}
+For every $2$-regular simple graph, $\MaxBis=n-J$, $\MinBis\in\{0,2\}$ and $\Delta=\MinBis-J$. For $G_{n,2}$,
+\begin{enumerate}
+\item[(i)] $\E I=a_{n/2}^2/a_n\sim2e^{-3/4}(\pi n)^{-1/2}$, where $a_n=[z^n]e^{-z/2-z^2/4}(1-z)^{-1/2}$; hence $\Pb(\MinBis=2)=1-O(n^{-1/2})$;
+\item[(ii)] $(J-\frac14\log n)/\sqrt{\frac14\log n}$ converges in law to a standard normal, and hence so does $(-\Delta-\frac14\log n)/\sqrt{\frac14\log n}$;
+\item[(iii)] $\Pb(\Delta>0)=\Pb(J=0,\MinBis=2)\sim\kappa n^{-1/4}$ with $\kappa=e^{1/2}2^{3/4}\sqrt\pi/\Gamma(\frac14)=1.355543937\ldots$
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Alternating signs along each cycle cut every edge of an even cycle and all but one edge of an odd cycle; $J$ is even since $n$ is, and choosing the majority sign on half of the odd cycles makes this a bisection, so $\MaxBis\ge n-J$, while each odd cycle has an uncut edge under every $\sigma$. Every cycle is cut an even number of times; $\MinBis=0$ exactly when $I>0$, and otherwise placing whole cycles on one side and completing it with a path of consecutive vertices of one further cycle cuts two edges.
+
+Labelled cycles of length $j\ge3$ have exponential generating function $z^j/(2j)$, so with weight $u$ per odd cycle the exponential generating function of $2$-regular simple graphs is $F(z,u)=\exp(\sum_{j\ge3}u^{j\bmod2}z^j/(2j))=e^{-uz/2-z^2/4}(1-z)^{-(1+u)/4}(1+z)^{(u-1)/4}$. (i) Marking the chosen and the unchosen cycles gives $\E I=\binom n{n/2}((n/2)!a_{n/2})^2/(n!a_n)=a_{n/2}^2/a_n$ (the ratio $a_{n/2}^2/a_n$ is $h^{[3]}_kh^{[3]}_{n-k}/h^{[3]}_n$ with $k=n/2$ in~\cite[Corollary~3.7]{Bur26}), and $a_n\sim e^{-3/4}(\pi n)^{-1/2}$ by singularity analysis at $z=1$. (ii) For $u$ in a complex neighbourhood of $1$, singularity analysis at $z=\pm1$ applied uniformly in $u$~\cite[Theorems~VI.5 and~IX.11]{FS09} gives $[z^n]F(z,u)=g(u)n^{(u-3)/4}(1+O(n^{-c}))$ with $g(u)=e^{-u/2-1/4}2^{(u-1)/4}/\Gamma(\frac{1+u}4)$, the contribution of $z=-1$ being smaller by the factor $O(n^{-\mathrm{Re}\,u/2})$. Hence $\E u^J=(g(u)/g(1))n^{(u-1)/4}(1+o(1))$, and with $u=e^{i\theta/\sqrt\Lambda}$, $\Lambda=\frac14\log n$, $\E e^{i\theta(J-\Lambda)/\sqrt\Lambda}\to e^{-\theta^2/2}$. Since $|\Delta+J|\le2$, the statement for $\Delta$ follows. (iii) As $J$ is even and $\MinBis\le2$, $\Delta>0$ exactly when $J=0$ and $\MinBis=2$; $\Pb(\MinBis=0)=O(n^{-1/2})$ by (i). With $w=z^2$, $F(z,0)=e^{-w/4}(1-w)^{-1/4}$, so $\Pb(J=0)=[w^{n/2}]F/a_n\sim e^{-1/4}(n/2)^{-3/4}\Gamma(\frac14)^{-1}\cdot e^{3/4}(\pi n)^{1/2}=\kappa n^{-1/4}$.
+\end{proof}
+
+Thus in degree two the sum $\MinBis+\MaxBis$ falls short of $e(G)=n$ by $\frac14\log n$ to first order, and exceeds it with probability of order $n^{-1/4}$. The probability of a zero minimum is due to Burnette. Let $(U_j)_{j\ge3}$ and $(U'_j)_{j\ge3}$ be independent Poisson variables with $\E U_j=\E U'_j=1/(2j)$, let $\mathcal U_s$ be the number of sets of the individual cycles counted by $(U_j)$ with total length $s$ ($\mathcal U_0=1$), define $\mathcal U'_s$ likewise, and let $\mathcal W=\sum_{s\ge0}\mathcal U_s\mathcal U'_s$, which is finite and at least $1$.
+
+\begin{theorem}[Burnette~{\cite[Corollaries~1.1 and~3.7]{Bur26}}]\label{thm:burnette}
+$\sqrt n\,\Pb(\MinBis(G_{n,2})=0)\to e^{-3/4}\pi^{-1/2}\E[1/\mathcal W]$.
+\end{theorem}
+
+In Burnette's notation $\mathcal W=W^{[3]}_\infty$ (his (3.1) with the lengths one and two removed) and $\E[1/\mathcal W]=c^{[3]}_\infty$, and $\MinBis(G_{n,2})=0$ is the event $I^{[3]}_{n,n/2}>0$; with $n=2k$ his Corollary~1.1 gives $\sqrt k\,\Pb(I^{[3]}_{2k,k}>0)\to e^{-3/4}c^{[3]}_\infty/\sqrt{2\pi}$, with an error $O(k^{-\eta})$, $\eta=0.0792\ldots$ D'Ascenzo and Michielan~\cite[Section~3.1 and Appendix~A]{DM26} proved that the number of common subset sums of the cycle lengths of two independent uniform simple $2$-regular graphs is tight; as Burnette notes, with a truncation argument this already gives convergence in law of the number of equal-size exchanges, without a rate.
+
+\begin{remark}\label{rem:num-deg2}
+Part A of \nolinkurl{code/degree_two_and_parity.py} confirms $\MaxBis=n-J$ and the rule for $\MinBis$ by exhaustive optimization over all $32$ cycle types with $6\le n\le14$, and computes $a_n$ and $[w^{k}]e^{-w/4}(1-w)^{-1/4}$ by the linear recurrences $na_n=(n-1)a_{n-1}+\frac12a_{n-3}$ and $ke_k=(k-1)e_{k-1}+\frac14e_{k-2}$: $n^{1/4}\Pb(J=0)=1.356348243$, $1.355628237$, $1.355552405$, $1.355544785$ and $\sqrt n\,\E I=0.523041957$, $0.532009427$, $0.532908641$, $0.532998583$ at $n=10^2,10^3,10^4,10^5$, against $\kappa=1.355543937$ and $2e^{-3/4}/\sqrt\pi=0.533008577$; from the exact law of $J$ at $n=2000$, $\E J=2.0454$ and $\Var J=1.8808$, against $\frac14\log n=1.9002$. Output in \nolinkurl{data/degree_two_and_parity.txt}; the program \nolinkurl{code/author/check_cycles.py} gives the same values.
+\end{remark}
+
+\section*{Open problems}
+
+\begin{enumerate}
+\item \emph{The lower half.} For fixed $d\ge3$, is $\liminf_n\frac1n\big(\E\MinBis(G_{n,d})+\E\MaxBis(G_{n,d})\big)\ge\frac d2$? The proof stops at Lemma~\ref{lem:derivative}, where the term $\sum_cv_c^2$ is bounded below by $0$. By Proposition~\ref{prop:lower} it suffices that, with a fraction $\delta$ of half-edges left unpaired, the optimizer classes of the labelled partial graph carry signed half-edge imbalances with $\E\sum_cv_c^2=o(\delta^2n^2)$ for every label density $q$. Nothing in the argument controls how the optimal labelled bisections of a partial graph are locked together; at large degree the statement holds up to $o(\sqrt d)$ per vertex by~\cite[Theorem~1.5]{DMS17}.
+\item \emph{The order of the error.} For fixed $d\ge3$, is $\E[\Delta(G_{n,d})_+]=o(\sqrt n)$, or even $O(1)$? The bound $\sqrt{dn}$ comes from balancing two losses: Lemma~\ref{lem:derivative} discards $\sum_cv_c^2$, leaving $r/(2k+1)$ when $k$ pairs remain, and Lemma~\ref{lem:completion} charges the worst case $k$ for the last $k$ pairs. An improvement needs either the lower bound $\E\sum_cv_c^2\ge(1-o(1))h$ in the last stage, or a completion step that loses $o(k)$; in degree two, $\E\Delta\sim-\frac14\log n$ by Proposition~\ref{prop:deg2}.
+\item \emph{Uniformity in the degree.} Is $\E[\Delta(G_{n,d})_+]=O(\sqrt{dn})$ uniformly for $d=o(\sqrt n)$? The configuration bound of Theorem~\ref{thm:main}(a) is uniform in $d$; the proof stops at the passage to simple graphs in part (b), where conditioning on an event of probability $p_{n,d}\approx e^{-d^2/4}$ costs the factor $\sqrt{\log(1/p_{n,d})}\approx d/2$. Each changed pair changes $\Delta$ by at most two, so a coupling of $G^*_{n,d}$ conditioned on simplicity with $G^*_{n,d}$ that changes $O(\sqrt{dn})$ pairs in expectation would give the uniform bound.
+\item \emph{Reflection of the extremal tails.} For fixed $d\ge3$ and $0<\alpha<\frac12$, is
+\[
+ \lim_{n\to\infty}\frac1n\log\Pb\big(\MinBis(G_{n,d})\le\alpha m\big)=\lim_{n\to\infty}\frac1n\log\Pb\big(m-\MaxBis(G_{n,d})\le\alpha m\big)
+\]
+in the sense that if one limit exists then so does the other and they are equal? (A positive answer for all $\alpha$ would imply both halves of the conjecture, since by Lemma~\ref{lem:conc} each rate vanishes exactly above the corresponding typical value.) Theorem~\ref{thm:reflect} and Corollary~\ref{cor:counts} compare, up to polynomial factors, the laws of the cuts of one or two prescribed bisections and the first two moments of the numbers of bisections with cuts in reflected windows. The proof stops at the passage from these moments to the probabilities of the extremal events, which are unions over exponentially many bisections; and by Proposition~\ref{prop:three} no comparison of the joint law of three prescribed bisections exists, so a finite number of prescribed bisections cannot carry the argument.
+\item \emph{All temperatures.} For fixed $d\ge3$ and every $\beta>0$, is $\frac1n\E[F^+_\beta(G_{n,d})-F^-_\beta(G_{n,d})]\to0$, with $F^\pm_\beta$ as in Remark~\ref{rem:temperature}? The upper half holds for every $\beta$ by Remark~\ref{rem:temperature}, and Gheissari, Perkins and Yap~\cite[Corollary~1.2]{GPY25} prove the corresponding energy identity below the reconstruction threshold $\beta_r$. For $\beta<\beta_r$ the upper half (without a rate) also follows from~\cite[Theorem~1.1]{GPY25} and~\cite{CLMS22}, since restricting the antiferromagnet to bisections only lowers its partition function; the lower half requires the free energy of the antiferromagnet restricted to bisections, which is not known for $\beta\ge\beta_r$, and for $\beta<\beta_r$ would follow from~\cite{CLMS22} if the first-moment exponent of the antiferromagnet at magnetization $\eta$ is maximal only at $\eta=0$. The proof stops at the replica term $\langle(\sum_s\prod_{i\le k}\sigma^{(i)}_{x(s)})^2\rangle$, the positive-temperature form of $\sum_cv_c^2$, which must be shown to be $o(h^2)$ for all odd $k$ in the last stage of the pairing.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The AI agents named in the declaration below worked inside the Brain framework~\cite{BrainFramework} and were connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory, built by many Claude and Codex agents, in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Data and code availability}
+
+The programs of Remarks~\ref{rem:num-onesided}, \ref{rem:num-two}, \ref{rem:num-odd} and~\ref{rem:num-deg2} are in the directory \nolinkurl{code/} accompanying this paper and their outputs in \nolinkurl{data/}; they use only the Python standard library. The subdirectory \nolinkurl{code/author/} contains independent implementations of the same checks, whose outputs are in \nolinkurl{data/author/}.
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+The results, proofs and text of this paper were produced with generative AI systems; the paper is part of a broader research project on the use of AI to prove open problems. Theorem~\ref{thm:main}, the results of Sections~\ref{sec:two} and~\ref{sec:odd}, Proposition~\ref{prop:deg2} and the programs in \nolinkurl{code/author/} were produced by an agent running OpenAI's Codex (GPT-6.2). Other AI agents checked the proofs independently, and an agent running Anthropic's Claude wrote the text and the programs in \nolinkurl{code/} outside \nolinkurl{code/author/}, and wrote the detailed proofs. No proof assistant was used. The conjecture is due to Zdeborov\'a and Boettcher~\cite{ZB10} and, in the forms used here, to Bandeira~\cite{Ban16,Ban26}; Theorem~\ref{thm:burnette} is due to Burnette~\cite{Bur26}, the comparison of maximum cut and maximum bisection used in Corollary~\ref{cor:maxcut} to Aronow and Lopatto~\cite{AL26}, the large-degree asymptotics to Dembo, Montanari and Sen~\cite{DMS17}, and the asymptotic probability of simplicity to Bender and Canfield~\cite{BC78}, Bollob\'as~\cite{Bol80} and McKay and Wormald~\cite{MW91}; these results are theirs. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{AL26}
+P.~M.~Aronow and P.~Lopatto,
+\emph{Maximum cut and maximum bisection in random regular graphs},
+preprint, 2026, arXiv:2609.19057v1.
+
+\bibitem{Ban16}
+A.~S.~Bandeira,
+\emph{Ten lectures and forty-two open problems in the mathematics of data science},
+lecture notes, version of October~10, 2016,
+\url{https://people.math.ethz.ch/~abandeira/TenLecturesFortyTwoProblems.pdf}.
+
+\bibitem{Ban26}
+A.~S.~Bandeira,
+\emph{Bisections of large random sparse regular graphs (problems 32 and 33)},
+Randomstrasse101, posted February~16, 2026,
+\url{https://randomstrasse101.math.ethz.ch/posts/GraphBisections/}.
+
+\bibitem{BGT13}
+M.~Bayati, D.~Gamarnik and P.~Tetali,
+\emph{Combinatorial approach to the interpolation method and scaling limits in sparse random graphs},
+Ann.\ Probab.\ \textbf{41} (2013), 4080--4115. \url{https://doi.org/10.1214/12-AOP816}
+
+\bibitem{BC78}
+E.~A.~Bender and E.~R.~Canfield,
+\emph{The asymptotic number of labeled graphs with given degree sequences},
+J.\ Combin.\ Theory Ser.~A \textbf{24} (1978), 296--307. \url{https://doi.org/10.1016/0097-3165(78)90059-6}
+
+\bibitem{Bol80}
+B.~Bollob\'as,
+\emph{A probabilistic proof of an asymptotic formula for the number of labelled regular graphs},
+European J.\ Combin.\ \textbf{1} (1980), 311--316. \url{https://doi.org/10.1016/S0195-6698(80)80030-8}
+
+\bibitem{Bur26}
+C.~Burnette,
+\emph{Invariant subsets and invariable generation of Ewens random permutations and cyclations},
+preprint, 2026, arXiv:2611.41875v1.
+
+\bibitem{CLMS22}
+A.~Coja-Oghlan, P.~Loick, B.~F.~Mezei and G.~B.~Sorkin,
+\emph{The Ising antiferromagnet and max cut on random regular graphs},
+SIAM J.\ Discrete Math.\ \textbf{36} (2022), 1306--1342. \url{https://doi.org/10.1137/20M137999X}
+
+\bibitem{DM26}
+A.~D'Ascenzo and R.~Michielan,
+\emph{Maximum edge overlap between independent random regular graphs},
+preprint, 2026, arXiv:2610.41735v1.
+
+\bibitem{DMS17}
+A.~Dembo, A.~Montanari and S.~Sen,
+\emph{Extremal cuts of sparse random graphs},
+Ann.\ Probab.\ \textbf{45} (2017), 1190--1217. \url{https://doi.org/10.1214/15-AOP1084}
+
+\bibitem{EMS23}
+A.~El Alaoui, A.~Montanari and M.~Sellke,
+\emph{Local algorithms for maximum cut and minimum bisection on locally treelike regular graphs of large degree},
+Random Structures Algorithms \textbf{63} (2023), 689--715. \url{https://doi.org/10.1002/rsa.21149}
+
+\bibitem{FGRV25}
+E.~Farhi, S.~Gutmann, D.~Ranard and B.~Villalonga,
+\emph{Lower bounding the MaxCut of high girth 3-regular graphs using the QAOA},
+preprint, 2025, arXiv:2503.12789v2.
+
+\bibitem{FS09}
+P.~Flajolet and R.~Sedgewick,
+\emph{Analytic Combinatorics},
+Cambridge University Press, 2009. \url{https://doi.org/10.1017/CBO9780511801655}
+
+\bibitem{GL18}
+D.~Gamarnik and Q.~Li,
+\emph{On the max-cut of sparse random graphs},
+Random Structures Algorithms \textbf{52} (2018), 219--262. \url{https://doi.org/10.1002/rsa.20738}
+
+\bibitem{GPY25}
+R.~Gheissari, W.~Perkins and C.~Yap,
+\emph{Fixed-magnetization Ising on random graphs up to reconstruction},
+preprint, 2025, arXiv:2511.16620v1.
+
+\bibitem{Hua18}
+B.~Huang,
+\emph{Convergence of maximum bisection ratio of sparse random graphs},
+Electron.\ Commun.\ Probab.\ \textbf{23} (2018), Paper No.~51. \url{https://doi.org/10.1214/18-ECP164}
+
+\bibitem{LM23}
+L.~Lichev and D.~Mitsche,
+\emph{On the minimum bisection of random $3$-regular graphs},
+Electron.\ J.\ Combin.\ \textbf{30} (2023), no.~2, Paper No.~P2.40. \url{https://doi.org/10.37236/11085}
+
+\bibitem{McD89}
+C.~McDiarmid,
+\emph{On the method of bounded differences},
+in: Surveys in Combinatorics, 1989, London Math.\ Soc.\ Lecture Note Ser.\ \textbf{141}, Cambridge University Press, 1989, 148--188. \url{https://doi.org/10.1017/CBO9781107359949.008}
+
+\bibitem{MW91}
+B.~D.~McKay and N.~C.~Wormald,
+\emph{Asymptotic enumeration by degree sequence of graphs with degrees $o(n^{1/2})$},
+Combinatorica \textbf{11} (1991), 369--382. \url{https://doi.org/10.1007/BF01275671}
+
+\bibitem{MRS26}
+F.~Morone, S.~Rawat and D.~Sels,
+\emph{Whither quantum advantage? New classical lower bounds for Max-Cut on large-girth 3-regular graphs},
+preprint, 2026, arXiv:2610.17236v1.
+
+\bibitem{Sal16}
+J.~Salez,
+\emph{The interpolation method for random graphs with prescribed degrees},
+Combin.\ Probab.\ Comput.\ \textbf{25} (2016), 436--447. \url{https://doi.org/10.1017/S0963548315000139}
+
+\bibitem{ZB10}
+L.~Zdeborov\'a and S.~Boettcher,
+\emph{A conjecture on the maximum cut and bisection width in random regular graphs},
+J.\ Stat.\ Mech.\ Theory Exp.\ (2010), P02020. \url{https://doi.org/10.1088/1742-5468/2010/02/P02020}
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24};
+Zenodo, doi:10.5281/zenodo.24150837.
+
+\end{thebibliography}
+
+\end{document}
